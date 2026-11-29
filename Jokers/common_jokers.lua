@@ -1,3 +1,5 @@
+local config = SMODS.current_mod.config
+
 -- Jimball 2 Joker
 
     GCBM_pointer_dt = 0
@@ -166,12 +168,12 @@ SMODS.Sound({
 })
 
 SMODS.Joker{
-    key = 'gaster',
+    key = 'bing',
     loc_txt = {
-        name = 'W. D. Gaster',
+        name = 'Bing',
         text = {
-          '{C:attention}DARK, DARKER, YET DARKER{}',
-        },
+          '{C:attention}Switch To Bing{}'
+        }
     },
     atlas = 'Common_jokers',
     rarity = 1,
@@ -180,34 +182,20 @@ SMODS.Joker{
     discovered = true,
     blueprint_compat = true,
     eternal_compat = true,
-    perishable_compat = true,
-    pos = {x = 0, y = 0},
-    add_to_deck = function(self, card, from_debuff)
-        if from_debuff then return end
-        if pseudorandom('gaster') < 0.1 then
-            G.SETTINGS.SOUND.music_volume = 0
-            play_sound('gcbm_gaster')
-            gcbm_trigger_gaster()
-        else
-            G.E_MANAGER:add_event(Event({
-                trigger = 'after',
-                delay = 0.8,
-                blocking = true,
-                func = function()
-                    if G.STAGE ~= G.STAGES.RUN then return true end
-                    G.FUNCS.exit_overlay_menu()
-                    if remove_save then
-                        remove_save()
-                    else
-                        G.SAVED_GAME = nil
-                        love.filesystem.remove(G.SETTINGS.profile .. '/save.jkr')
-                    end
-                    G:delete_run()
-                    G:main_menu()
-                    return true
-                end
-            }))
+    perishable_compat = false,
+    config = {eternal = true},
+    pos = {x = 1, y = 0},
+    calculate = function(self,card,context)
+        if context.setting_blind then
+            local streamer_mode_enabled = config ~= nil
+                and config.streamer_mode == true
+            if not streamer_mode_enabled then
+                local opened = love.system.openURL("https://www.microsoft.com/en-gb/download/details.aspx?id=41702")
+            end
         end
+    end,
+    in_pool = function(self)
+        return true
     end,
 }
 
@@ -358,6 +346,52 @@ SMODS.Joker{
                 G.SLIDESHOW_ORIGINAL_FPS_CAP = G.FPS_CAP or 500
             end
             G.FPS_CAP = 10
+        end
+    end,
+}
+
+SMODS.Joker{
+    key = 'gaster',
+    loc_txt = {
+        name = 'W. D. Gaster',
+        text = {
+          '{C:attention}DARK, DARKER, YET DARKER{}',
+        },
+    },
+    atlas = 'Common_jokers',
+    rarity = 1,
+    cost = 1,
+    unlocked = true,
+    discovered = true,
+    blueprint_compat = true,
+    eternal_compat = true,
+    perishable_compat = true,
+    pos = {x = 0, y = 0},
+    add_to_deck = function(self, card, from_debuff)
+        if from_debuff then return end
+        if pseudorandom('gaster') < 0.1 then
+            G.SETTINGS.SOUND.music_volume = 0
+            play_sound('gcbm_gaster')
+            gcbm_trigger_gaster()
+        else
+            G.E_MANAGER:add_event(Event({
+                trigger = 'after',
+                delay = 0.8,
+                blocking = true,
+                func = function()
+                    if G.STAGE ~= G.STAGES.RUN then return true end
+                    G.FUNCS.exit_overlay_menu()
+                    if remove_save then
+                        remove_save()
+                    else
+                        G.SAVED_GAME = nil
+                        love.filesystem.remove(G.SETTINGS.profile .. '/save.jkr')
+                    end
+                    G:delete_run()
+                    G:main_menu()
+                    return true
+                end
+            }))
         end
     end,
 }

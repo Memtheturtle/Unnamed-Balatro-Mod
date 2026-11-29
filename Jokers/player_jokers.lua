@@ -1,3 +1,22 @@
+-- Cobrablitz Joker
+
+    local function is_modded(other)
+        local center = other and other.config and other.config.center
+        if not center then return false end
+        local m = center.mod or center.original_mod
+        return m ~= nil and m.id ~= 'Balatro'
+    end
+
+    local function refresh_debuffs()
+        for _, area in ipairs({ G.jokers, G.consumeables }) do
+            if area then
+                for _, c in ipairs(area.cards) do
+                    SMODS.recalc_debuff(c)
+                end
+            end
+        end
+    end
+
 SMODS.Atlas{
     key = 'Player_jokers',
     path = 'Player_jokers.png',
@@ -67,6 +86,62 @@ SMODS.Joker{
     end,
     in_pool = function(self)
         return true
+    end,
+}
+
+SMODS.Joker{
+    key = 'cobrablitz',
+    loc_txt = {
+        name = 'Cobrablitz',
+        text = {
+          '{C:attention}Disables{} all {C:attention}Modded Cards{}',
+        },
+    },
+    atlas = 'Player_jokers',
+    rarity = 'gcbm_players',
+    cost = 15,
+    unlocked = true,
+    discovered = true,
+    blueprint_compat = false,
+    eternal_compat = true,
+    perishable_compat = true,
+    pos = {x = 0, y = 0},
+    calculate = function(self, card, context)
+        if context.debuff_card then
+            local target = context.debuff_card
+            ---@diagnostic disable-next-line cast nil
+            if (target.area == nil or target.area == G.jokers or target.area == G.consumeables)
+                ---@diagnostic disable-next-line cast nil
+                and (target.ability.set == 'Joker' or target.ability.consumeable)
+                and target ~= card
+                ---@diagnostic disable-next-line cast nil
+                and target.config.center.key ~= card.config.center.key
+                and is_modded(target) then
+                return { debuff = true }
+            end
+        end
+        if context.card_added and context.card ~= card then
+            refresh_debuffs()
+        end
+    end,
+    update = function(self, card, dt)
+        if card.area ~= G.jokers or not G.consumeables then return end
+        card.ability.gcbm_recheck = (card.ability.gcbm_recheck or 0) + (G.real_dt or dt)
+        if card.ability.gcbm_recheck >= 0.5 then
+            card.ability.gcbm_recheck = 0
+            refresh_debuffs()
+        end
+    end,
+    add_to_deck = function(self, card, from_debuff)
+        refresh_debuffs()
+    end,
+    remove_from_deck = function(self, card, from_debuff)
+        G.E_MANAGER:add_event(Event({
+            func = function()
+                refresh_debuffs()
+                return true
+            end
+        }))
     end,
 }
 

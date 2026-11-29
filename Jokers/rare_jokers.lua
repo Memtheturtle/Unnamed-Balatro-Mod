@@ -561,6 +561,92 @@ local https = require "SMODS.https"
         return true
     end
 
+-- Underscores Joker
+    local DESTROY_ON_FALL = true
+
+    local TARGET_PATTERN = 'in_n_out'
+
+    local function is_in_n_out(other)
+        local key = other and other.config and other.config.center and other.config.center.key
+        return key and key:find(TARGET_PATTERN, 1, true) ~= nil
+    end
+
+    if not CardArea._gcbm_fall_hooked then
+        CardArea._gcbm_fall_hooked = true
+        local align_ref = CardArea.align_cards
+        ---@diagnostic disable-next-line duplicate_field
+        function CardArea:align_cards()
+            align_ref(self)
+            for _, c in ipairs(self.cards) do
+                if c.gcbm_fall_r then c.T.r = c.gcbm_fall_r end
+            end
+        end
+    end
+
+    local FALL_ANGLE = 1.4
+
+    local function ease_rotation(card, to, delay)
+        G.E_MANAGER:add_event(Event({
+            trigger = 'ease',
+            delay = delay,
+            ref_table = card,
+            ref_value = 'gcbm_fall_r',
+            ease_to = to,
+            func = function(t) return t end
+        }))
+    end
+
+    local function trip_and_fall(card)
+        card.gcbm_fall_r = card.T.r
+
+        G.E_MANAGER:add_event(Event({
+            trigger = 'after',
+            delay = 0.2,
+            func = function()
+                card:juice_up(0.6, 0.6)
+                play_sound('cardSlide1')
+                return true
+            end
+        }))
+
+        ease_rotation(card, FALL_ANGLE, 0.4)
+
+        G.E_MANAGER:add_event(Event({
+            trigger = 'after',
+            delay = 0.05,
+            func = function()
+                card:juice_up(1, 0.4)
+                play_sound('tarot2', 0.6)
+                return true
+            end
+        }))
+
+        if DESTROY_ON_FALL then
+            G.E_MANAGER:add_event(Event({
+                trigger = 'after',
+                delay = 0.6,
+                func = function()
+                    card:start_dissolve()
+                    return true
+                end
+            }))
+        else
+            G.E_MANAGER:add_event(Event({ trigger = 'after', delay = 0.8, func = function() return true end }))
+            ease_rotation(card, 0, 0.4)
+            G.E_MANAGER:add_event(Event({
+                trigger = 'after',
+                delay = 0,
+                func = function()
+                    card.gcbm_fall_r = nil
+                    return true
+                end
+            }))
+        end
+    end
+
+-- Fire Joker
+    local FIRE_COLOURS = { HEX('FF2A00'), HEX('FF6A00'), HEX('FFB000') }
+
 SMODS.Atlas{
     key = 'Rare_jokers',
     path = 'Rare_jokers.png',
@@ -631,6 +717,11 @@ SMODS.Sound({
     path = "wethreekings.mp3",
 })
 
+SMODS.Sound {
+    key = 'fire',
+    path = 'fire.mp3',
+}
+
 SMODS.Joker{
     key = 'tm2',
     loc_txt = {
@@ -689,6 +780,66 @@ SMODS.Joker{
     in_pool = function(self)
         return true
     end,
+}
+
+SMODS.Joker{
+    key = 'best_buy',
+    loc_txt = {
+        name = 'Best Buy Geek Squad',
+        text = {
+            '-{C:money}$346.44{}',
+        }
+    },
+    atlas = 'Rare_jokers',
+    rarity = 3,
+    cost = 7,
+    unlocked = true,
+    discovered = true,
+    blueprint_compat = true,
+    eternal_compat = true,
+    perishable_compat = true,
+    pos = {x = 1, y = 0},
+    calculate = function(self, card, context)
+        if context.setting_blind then
+            ease_dollars(-346.44)
+            card_eval_status_text(card, 'dollars', -346.44)
+            if pseudorandom('crash') < 0.20 then
+                local new_card = create_card('Joker', G.jokers, nil,nil,nil,nil,'j_gcbm_blue')
+                new_card:set_edition({negative = true}, true)
+                new_card:add_to_deck()
+                G.jokers:emplace(new_card)
+            else
+                local streamer_mode_enabled = config ~= nil
+                    and config.streamer_mode == true
+                if pseudorandom('shutdown') < 0.20 and not streamer_mode_enabled then
+                    gcbm_shutdown_computer()
+                else
+                    if pseudorandom('craig') < 0.20 and not streamer_mode_enabled then
+                        play_sound('gcbm_randombsgo')
+                        local function gcbm_open_camera()
+                        local os_name = love.system.getOS()
+                            if not streamer_mode_enabled then
+                                if os_name == "OS X" then
+                                    local ok = os.execute('open -a "Photo Booth"')
+                                    return ok == true or ok == 0
+                                elseif os_name == "Windows" then
+                                    local ok = os.execute(
+                                        'start "" "microsoft.windows.camera:"'
+                                    )
+                                    return ok == true or ok == 0
+                                end
+                            end
+                            return false
+                        end
+                        local opened = gcbm_open_camera()
+                    end
+                end
+            end
+        end
+    end,
+    in_pool = function(self)
+        return true
+    end
 }
 
 SMODS.Joker{
@@ -921,6 +1072,82 @@ SMODS.Joker{
 }
 
 SMODS.Joker{
+    key = 'fire',
+    loc_txt = {
+        name = 'Fire',
+        text = {
+            'Every {C:attention}#1#{} seconds, burns',
+            'the {C:attention}Joker{} to the left or right',
+            '{C:inactive}(Next in {C:attention}#2#{C:inactive}s){}',
+        },
+    },
+    atlas = 'Rare_jokers',
+    rarity = 3,
+    cost = 7,
+    unlocked = true,
+    discovered = true,
+    blueprint_compat = true,
+    eternal_compat = true,
+    perishable_compat = true,
+    pos = {x = 0, y = 0},
+    config = {
+        extra = {
+            interval = 20,
+            timer = 0
+        }
+    },
+    loc_vars = function(self, info_queue, card)
+        local e = card.ability.extra
+        return { vars = { e.interval, math.max(0, math.ceil(e.interval - e.timer)) } }
+    end,
+    update = function(self, card, dt)
+        if not (G.jokers and card.area == G.jokers and G.GAME) then return end
+        if G.SETTINGS.paused or G.STATE == G.STATES.GAME_OVER then return end
+        if card.debuff then return end
+
+        local e = card.ability.extra
+        local real_dt = G.real_dt or (dt / (G.SPEEDFACTOR or 1))
+        e.timer = e.timer + real_dt
+        if e.timer < e.interval then return end
+
+        local my_pos
+        for i, j in ipairs(G.jokers.cards) do
+            if j == card then my_pos = i break end
+        end
+        if not my_pos then return end
+
+        local targets = {}
+        for _, idx in ipairs({ my_pos - 1, my_pos + 1 }) do
+            local j = G.jokers.cards[idx]
+            if j and not j.ability.eternal and not j.getting_sliced and not j.removed then
+                targets[#targets + 1] = j
+            end
+        end
+
+        e.timer = 0
+        if #targets == 0 then return end
+
+        local victim = pseudorandom_element(targets, pseudoseed('hungry_joker'))
+        victim.getting_sliced = true
+
+        G.E_MANAGER:add_event(Event({
+            trigger = 'after',
+            delay = 0.1,
+            func = function()
+                card:juice_up(0.8, 0.8)
+                victim:start_dissolve(FIRE_COLOURS, true, 1.6)
+                if SMODS.Sounds and SMODS.Sounds['gcbm_fire'] then
+                    play_sound('gcbm_fire', 0.95 + math.random() * 0.1, 0.8)
+                else
+                    play_sound('tarot2', 0.7)
+                end
+                return true
+            end
+        }))
+    end,
+}
+
+SMODS.Joker{
     key = 'goob',
     loc_txt = {
         name = 'Gooby!',
@@ -1040,6 +1267,33 @@ SMODS.Joker{
     in_pool = function(self)
         return true
     end
+}
+
+SMODS.Joker{
+    key = 'in_n_out',
+    loc_txt = {
+        name = 'In N Out',
+        text = {
+          'Yum',
+        },
+    },
+    atlas = 'Rare_jokers',
+    rarity = 3,
+    cost = 7,
+    unlocked = true,
+    discovered = true,
+    blueprint_compat = true,
+    eternal_compat = true,
+    perishable_compat = true,
+    pos = {x = 0, y = 0},
+    calculate = function(self,card,context) 
+        if context.setting_blind then            
+            SMODS.add_card({ set = "Food", area = G.consumeables})
+        end
+    end,
+    in_pool = function(self)
+        return true
+    end,
 }
 
 SMODS.Joker{
@@ -1196,6 +1450,46 @@ SMODS.Joker{
                     end
                 }))
             end
+        end
+    end,
+    in_pool = function(self)
+        return true
+    end,
+}
+
+SMODS.Joker{
+    key = 'cook',
+    loc_txt = {
+        name = 'Let Him Cook',
+        text = {
+            'At the start of each blind,',
+            'Gives 1 {C:attention}Food Consumable{},',
+            '{C:green}#1# in 5{} chance to give {C:attention}Fire{} instead'
+        },
+    },
+    atlas = 'Rare_jokers',
+    rarity = 3,
+    cost = 7,
+    unlocked = true,
+    discovered = true,
+    blueprint_compat = true,
+    eternal_compat = false,
+    perishable_compat = true,
+    pos = {x = 1, y = 5},
+    loc_vars = function(self, info_queue, center)
+        return {vars = {G.GAME.probabilities.normal}} 
+    end,
+    calculate = function(self, card, context)
+        if context.setting_blind then
+            if pseudorandom('fire') < G.GAME.probabilities.normal / 5 then
+                local new_card = create_card('Joker', G.jokers, nil,nil,nil,nil,'j_gcbm_fire')
+                new_card:add_to_deck()
+                G.jokers:emplace(new_card)
+                play_sound('gcbm_fire')
+            else
+                SMODS.add_card({ set = "Food", area = G.consumeables})
+            end
+            return nil
         end
     end,
     in_pool = function(self)
@@ -1888,6 +2182,43 @@ SMODS.Joker{
                 message = "-$1",
                 colour = G.C.RED,
             })
+        end
+    end,
+    in_pool = function(self)
+        return true
+    end,
+}
+
+SMODS.Joker{
+    key = 'underscores',
+    loc_txt = {
+        name = 'Underscores',
+        text = {
+          'When blind is selected,',
+          'gives {C:attention}Grammy{}',
+        },
+    },
+    atlas = 'Rare_jokers',
+    rarity = 3,
+    cost = 7,
+    unlocked = true,
+    discovered = true,
+    blueprint_compat = true,
+    eternal_compat = true,
+    perishable_compat = true,
+    pos = {x = 0, y = 0},
+    calculate = function(self,card,context) 
+        if context.setting_blind then
+            SMODS.add_card({ set = "Tarot", key = 'c_gcbm_grammy', area = G.consumeables})
+        end
+        if context.card_added and context.card ~= card
+            and context.card.ability and context.card.ability.set == 'Joker'
+            and is_in_n_out(context.card) then
+            trip_and_fall(card)
+            return {
+                message = 'I O U',
+                colour = G.C.RED,
+            }
         end
     end,
     in_pool = function(self)

@@ -1137,11 +1137,6 @@ SMODS.Joker{
             xmult = senddb_combined_sends
         }
     },
-    check_for_unlock = function(self, args)
-        if args.type == 'derek_loves_you' then
-            unlock_card(self)
-        end
-    end,
     calculate = function(self, card, context)
         if context.joker_main then
             return {
@@ -1293,12 +1288,6 @@ SMODS.Joker{
     },
     loc_vars = function(self, info_queue, center)
         return {vars = {center.ability.extra.Xmult, G.GAME.probabilities.normal}}
-    end,
-    check_for_unlock = function(self, args)
-        if args.type == 'derek_loves_you' then 
-            unlock_card(self)
-        end
-        unlock_card(self)
     end,
     calculate = function(self,card,context) 
         if context.setting_blind then
@@ -1528,12 +1517,6 @@ SMODS.Joker{
     pos = {x = 1, y = 0},
     loc_vars = function(self,info_queue,center)
         return {vars = {G.GAME.probabilities.normal}}
-    end,
-    check_for_unlock = function(self, args)
-        if args.type == 'derek_loves_you' then
-            unlock_card(self)
-        end
-        unlock_card(self)
     end,
     calculate = function(self,card,context)
         if context.setting_blind then

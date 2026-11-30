@@ -354,7 +354,7 @@ SMODS.Rarity{
     get_weight = function(self, weight, object_type)
         return weight
     end,
-    shop_rate = 1,
+    default_weight = 0.03,
 }
 
 SMODS.Sound({

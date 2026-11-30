@@ -1262,7 +1262,6 @@ SMODS.Joker{
                 }
             end
         end
-        return {calculated = true}
     end,
     in_pool = function(self)
         return true
@@ -2322,14 +2321,14 @@ SMODS.Joker{
             if context.end_of_round and not context.blueprint and not context.repetition and not context.individual then
                 card.ability.watchmen_spawned = false
             end
-            if context.joker_main then
-                return {
-                    card = card,
-                    Xmult_mod = card.ability.extra.Xmult,
-                    message = 'X' .. card.ability.extra.Xmult,
-                    colour = G.C.MULT
-                }
-            end
+        end
+        if context.joker_main then
+            return {
+                card = card,
+                Xmult_mod = card.ability.extra.Xmult,
+                message = 'X' .. card.ability.extra.Xmult,
+                colour = G.C.MULT
+            }
         end
     end,
     in_pool = function(self)

@@ -35,6 +35,8 @@ YOU MUST RENAME THE FOLDER TO REMOVE THE VERSION NUMBER. Github always adds the 
 
 VERSION HISTORY:
 
+0.8.3.1 - Various Bugfixes, Fixed Craig
+
 0.8.3.0 - Underscores Joker, In N Out Joker, Let Him Cook Joker, Fire Joker, Bing Joker, Cobrablitz Joker, Best Buy Geek Squad Joker, Grammy Consumable, Fixed Craig
 
 0.8.2.1 - Added Art, Fixed Craig

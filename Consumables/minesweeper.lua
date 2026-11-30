@@ -79,7 +79,7 @@ SMODS.Consumable{
         }
     },
     loc_vars = function(self,info_queue,center)
-        return {vars = {G.GAME.probabilities.normal}} 
+        return {vars = {2 * G.GAME.probabilities.normal}} 
     end,
     can_use = function(self,card)
         return true
@@ -113,7 +113,7 @@ SMODS.Consumable{
         }
     },
     loc_vars = function(self,info_queue,center)
-        return {vars = {G.GAME.probabilities.normal}} 
+        return {vars = {3 * G.GAME.probabilities.normal}} 
     end,
     can_use = function(self,card)
         return true
@@ -147,7 +147,7 @@ SMODS.Consumable{
         }
     },
     loc_vars = function(self,info_queue,center)
-        return {vars = {G.GAME.probabilities.normal}} 
+        return {vars = {4 * G.GAME.probabilities.normal}} 
     end,
     can_use = function(self,card)
         return true
@@ -181,7 +181,7 @@ SMODS.Consumable{
         }
     },
     loc_vars = function(self,info_queue,center)
-        return {vars = {G.GAME.probabilities.normal}} 
+        return {vars = {5 * G.GAME.probabilities.normal}} 
     end,
     can_use = function(self,card)
         return true
@@ -215,7 +215,7 @@ SMODS.Consumable{
         }
     },
     loc_vars = function(self,info_queue,center)
-        return {vars = {G.GAME.probabilities.normal}} 
+        return {vars = {6 * G.GAME.probabilities.normal}} 
     end,
     can_use = function(self,card)
         return true
@@ -249,7 +249,7 @@ SMODS.Consumable{
         }
     },
     loc_vars = function(self,info_queue,center)
-        return {vars = {G.GAME.probabilities.normal}} 
+        return {vars = {7 * G.GAME.probabilities.normal}} 
     end,
     can_use = function(self,card)
         return true
@@ -283,7 +283,7 @@ SMODS.Consumable{
         }
     },
     loc_vars = function(self,info_queue,center)
-        return {vars = {G.GAME.probabilities.normal}} 
+        return {vars = {8 * G.GAME.probabilities.normal}} 
     end,
     can_use = function(self,card)
         return true

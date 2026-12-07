@@ -134,7 +134,7 @@ SMODS.Atlas{
 
 SMODS.Sound({
 	key = "music_ksi",
-	path = "music_ksi.mp3",
+	path = "music_ksi.ogg",
 	sync = false,
 	pitch = 1,
 	select_music_track = function()
@@ -144,7 +144,7 @@ SMODS.Sound({
 
 SMODS.Sound({
 	key = "music_morty",
-	path = "music_morty.mp3",
+	path = "music_morty.ogg",
 	sync = false,
 	pitch = 1,
 	select_music_track = function()
@@ -154,7 +154,7 @@ SMODS.Sound({
 
 SMODS.Sound({
 	key = "music_jimball",
-	path = "music_jimball.mp3",
+	path = "music_jimball.ogg",
 	sync = false,
 	pitch = 1,
 	select_music_track = function()
@@ -164,7 +164,7 @@ SMODS.Sound({
 
 SMODS.Sound({
 	key = "gaster",
-	path = "gaster.mp3",
+	path = "gaster.ogg",
 })
 
 SMODS.Joker{

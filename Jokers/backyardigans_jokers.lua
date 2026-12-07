@@ -215,7 +215,7 @@ SMODS.Atlas{
 
 SMODS.Sound({
 	key = "music_animal",
-	path = "music_animal.mp3",
+	path = "music_animal.ogg",
 	sync = false,
 	pitch = 1,
 	volume = 6,
@@ -226,7 +226,7 @@ SMODS.Sound({
 
 SMODS.Sound({
 	key = "music_season",
-	path = "music_season.mp3",
+	path = "music_season.ogg",
 	sync = false,
 	pitch = 1,
 	volume = 6,
@@ -237,7 +237,7 @@ SMODS.Sound({
 
 SMODS.Sound({
 	key = "music_tiki",
-	path = "music_tiki.mp3",
+	path = "music_tiki.ogg",
 	sync = false,
 	pitch = 1,
 	volume = 6,
@@ -248,7 +248,7 @@ SMODS.Sound({
 
 SMODS.Sound({
     key = "music_frankenstein",
-    path = "music_frankenstein.mp3",
+    path = "music_frankenstein.ogg",
     sync = false,
     pitch = 1,
     volume = 6,
@@ -260,7 +260,7 @@ SMODS.Sound({
 
 SMODS.Sound({
     key = "music_pale",
-    path = "music_pale.mp3",
+    path = "music_pale.ogg",
     sync = false,
     pitch = 1,
     volume = 6,
@@ -272,7 +272,7 @@ SMODS.Sound({
 
 SMODS.Sound({
 	key = "music_choppa",
-	path = "music_choppa.mp3",
+	path = "music_choppa.ogg",
 	sync = false,
 	pitch = 1,
 	select_music_track = function()
@@ -282,22 +282,22 @@ SMODS.Sound({
 
 SMODS.Sound({
     key = "legacymoneygain",
-    path = "legacymoneygain.mp3",
+    path = "legacymoneygain.ogg",
 })
 
 SMODS.Sound({
     key = "1984",
-    path = "1984.mp3",
+    path = "1984.ogg",
 })
 
 SMODS.Sound({
     key = "legacymoneylost",
-    path = "legacymoneylost.mp3",
+    path = "legacymoneylost.ogg",
 })
 
 SMODS.Sound({
     key = "randombsgo",
-    path = "randombsgo.mp3",
+    path = "randombsgo.ogg",
 })
 
 SMODS.Rarity{

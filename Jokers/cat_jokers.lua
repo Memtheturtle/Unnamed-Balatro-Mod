@@ -6,7 +6,7 @@
     local FRAME_FPS = 9
     local BLUECAT_OPACITY = 1.0
     local BLUECAT_JOKER_KEY = "j_gcbm_bluecat"
-    local bluecat_sfx_path = "mods/Unnamed-Balatro-Mod/assets/sounds/bluecat_sfx.mp3"
+    local bluecat_sfx_path = "mods/Unnamed-Balatro-Mod/assets/sounds/bluecat_sfx.ogg"
 
     local bluecat_frames = nil
     local bluecat_sfx = nil

@@ -8,7 +8,7 @@ Coding: Memtheturtle, PerfectLKM
 
 Art: Memtheturtle, Theskycrusher6, StayReal, PerfectLKM, Starlightlillie, Ludtropolis, Raindear, and SingularityXVI
 
-Ideas/Inspiration: Starlightlillie, Memtheturtle, Theskycrusher6, SingularityXVI, BiometryGD, tTonk, Ludtropolis, Dxv3d, Avocat0, PerfectLKM, Tryingdino7, Echofallenn, StayReal, Raindear, Chaken, Makzuisbad, Wushady, Bean, Mental, Legacy5, dat_one_cursed_one, Shyne, Pivit, Apple Salt, AVRG, Mrhumanlimitz, Simarlet, Waterbound, Magmeta, Dubo, Littleram1009, Anise, Blueshift, Taiga, FsInTheChat, Sphericle, Bleepable
+Ideas/Inspiration: Starlightlillie, Memtheturtle, Theskycrusher6, SingularityXVI, BiometryGD, tTonk, Ludtropolis, Dxv3d, Avocat0, PerfectLKM, Tryingdino7, Echofallenn, StayReal, Raindear, Chaken, Makzuisbad, Wushady, Bean, Mental, Legacy5, dat_one_cursed_one, Shyne, Pivit, Apple Salt, AVRG, Mrhumanlimitz, Simarlet, Waterbound, Magmeta, Dubo, Littleram1009, Anise, Blueshift, Taiga, FsInTheChat, Sphericle, Bleepable, Arvflash
 
 
 This is purely for testing purposes right now, so if you found this somehow congrats ig feel free to try it. Some art is not implemented yet but will be for the final release.
@@ -35,7 +35,7 @@ YOU MUST RENAME THE FOLDER TO REMOVE THE VERSION NUMBER. Github always adds the 
 
 VERSION HISTORY:
 
-0.8.3.1 - Various Bugfixes, Fixed Craig
+0.8.4.0 - Dementia Deck, Pivit Joker, Essay Joker, Notetaker Joker, Dementia Deck, Dyslexia Deck, Dementia Deck, Dementia Deck, Dementia Deck, Various Bugfixes, Reduced File Size by over 50%, Dementia Deck, Fixed Craig
 
 0.8.3.0 - Underscores Joker, In N Out Joker, Let Him Cook Joker, Fire Joker, Bing Joker, Cobrablitz Joker, Best Buy Geek Squad Joker, Grammy Consumable, Fixed Craig
 

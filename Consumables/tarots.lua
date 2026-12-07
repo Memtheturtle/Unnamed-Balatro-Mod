@@ -33,7 +33,7 @@ SMODS.Atlas{
 
 SMODS.Sound({
     key = "me_and_the_birds",
-    path = "me_and_the_birds.mp3",
+    path = "me_and_the_birds.ogg",
 })
 
 SMODS.Consumable{

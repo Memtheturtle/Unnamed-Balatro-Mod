@@ -29,132 +29,132 @@ SMODS.UndiscoveredSprite{
 
 SMODS.Sound({
     key = "styan",
-    path = "styan.mp3",
+    path = "styan.ogg",
 })
 
 SMODS.Sound({
     key = "back_in_black",
-    path = "back_in_black.mp3",
+    path = "back_in_black.ogg",
 })
 
 SMODS.Sound({
     key = "fitter_happier",
-    path = "fitter_happier.mp3",
+    path = "fitter_happier.ogg",
 })
 
 SMODS.Sound({
     key = "minecraft_volume_alpha",
-    path = "minecraft_volume_alpha.mp3",
+    path = "minecraft_volume_alpha.ogg",
 })
 
 SMODS.Sound({
     key = "minecraft_volume_beta",
-    path = "minecraft_volume_beta.mp3",
+    path = "minecraft_volume_beta.ogg",
 })
 
 SMODS.Sound({
     key = "currents",
-    path = "currents.mp3",
+    path = "currents.ogg",
 })
 
 SMODS.Sound({
     key = "u",
-    path = "u.mp3",
+    path = "u.ogg",
 })
 
 SMODS.Sound({
     key = "eits",
-    path = "eits.mp3",
+    path = "eits.ogg",
 })
 
 SMODS.Sound({
     key = "brat",
-    path = "brat.mp3",
+    path = "brat.ogg",
 })
 
 SMODS.Sound({
     key = "weezer",
-    path = "weezer.mp3",
+    path = "weezer.ogg",
 })
 
 SMODS.Sound({
     key = "wetdream",
-    path = "wetdream.mp3",
+    path = "wetdream.ogg",
 })
 
 SMODS.Sound({
     key = "a_waterlogged_letter",
-    path = "a_waterlogged_letter.mp3",
+    path = "a_waterlogged_letter.ogg",
 })
 
 SMODS.Sound({
     key = "ityttmom",
-    path = "ityttmom.mp3",
+    path = "ityttmom.ogg",
 })
 
 SMODS.Sound({
     key = "lagwafis",
-    path = "lagwafis.mp3",
+    path = "lagwafis.ogg",
 })
 
 SMODS.Sound({
     key = "shsl",
-    path = "shsl.mp3",
+    path = "shsl.ogg",
 })
 
 SMODS.Sound({
     key = "the_wall",
-    path = "the_wall.mp3",
+    path = "the_wall.ogg",
 })
 
 SMODS.Sound({
     key = "dsotm",
-    path = "dark.mp3",
+    path = "dark.ogg",
 })
 
 SMODS.Sound({
     key = "metallica",
-    path = "metallica.mp3",
+    path = "metallica.ogg",
 })
 
 SMODS.Sound({
     key = "l_faps",
-    path = "l_faps.mp3",
+    path = "l_faps.ogg",
 })
 
 SMODS.Sound({
     key = "ok_computer",
-    path = "ok_computer.mp3",
+    path = "ok_computer.ogg",
 })
 
 SMODS.Sound({
     key = "wyns",
-    path = "wyns.mp3",
+    path = "wyns.ogg",
 })
 
 SMODS.Sound({
     key = "in_rainbows",
-    path = "in_rainbows.mp3",
+    path = "in_rainbows.ogg",
 })
 
 SMODS.Sound({
     key = "appetite_for_destruction",
-    path = "appetite_for_destruction.mp3",
+    path = "appetite_for_destruction.ogg",
 })
 
 SMODS.Sound({
     key = "getting_killed",
-    path = "getting_killed.mp3",
+    path = "getting_killed.ogg",
 })
 
 SMODS.Sound({
     key = "kid_a",
-    path = "kid_a.mp3",
+    path = "kid_a.ogg",
 })
 
 SMODS.Sound({
     key = "revengeseekerz",
-    path = "revengeseekerz.mp3",
+    path = "revengeseekerz.ogg",
 })
 
 SMODS.Consumable{

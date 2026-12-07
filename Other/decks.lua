@@ -253,6 +253,186 @@ local config = SMODS.current_mod.config
         return old_skip_blind(e)
     end
 
+-- Dyslexia Deck
+
+    local DYSLEXIA_BACK = 'b_gcbm_dyslexiadeck'
+
+    -- Tuning knobs
+    local KEEP_ENDS   = false
+    local FLIP_CHANCE = 35
+
+    local FLIPS = {
+        b = 'd', d = 'b', p = 'q', q = 'p',
+        n = 'u', u = 'n', m = 'w', w = 'm',
+    }
+
+    local function dyslexia_active()
+        local b = G.GAME and G.GAME.selected_back
+        local center = b and b.effect and b.effect.center
+        return center and center.key == DYSLEXIA_BACK
+    end
+
+    local function make_rng(seed)
+        local state = seed % 2147483647
+        if state <= 0 then state = state + 2147483646 end
+        return function(n)
+            state = (state * 16807) % 2147483647
+            return (state % n) + 1
+        end
+    end
+
+    local function hash_word(word)
+        local h = 7
+        for i = 1, #word do
+            h = (h * 31 + word:byte(i)) % 2147483647
+        end
+        return h
+    end
+
+    local scramble_cache = {}
+
+    local function scramble_word(word)
+        if scramble_cache[word] then return scramble_cache[word] end
+
+        local idx = {}
+        for i = 1, #word do
+            if word:sub(i, i):match("%a") then idx[#idx + 1] = i end
+        end
+
+        local n = #idx
+        if n < 2 then
+            scramble_cache[word] = word
+            return word
+        end
+
+        local lo, hi = 1, n
+        if KEEP_ENDS and n >= 4 then lo, hi = 2, n - 1 end
+
+        local upper, letters = {}, {}
+        for k = 1, n do
+            local c = word:sub(idx[k], idx[k])
+            upper[k] = c:match("%u") ~= nil
+            letters[k] = c:lower()
+        end
+        local original = table.concat(letters)
+
+        local rng = make_rng(hash_word(word))
+
+        for _ = 1, 6 do
+            for i = hi, lo + 1, -1 do
+                local j = lo + rng(i - lo + 1) - 1
+                letters[i], letters[j] = letters[j], letters[i]
+            end
+            if table.concat(letters) ~= original then break end
+        end
+
+        for k = 1, n do
+            local flip = FLIPS[letters[k]]
+            if flip and rng(100) <= FLIP_CHANCE then letters[k] = flip end
+        end
+
+        local chars = {}
+        for i = 1, #word do chars[i] = word:sub(i, i) end
+        for k = 1, n do
+            local c = letters[k]
+            chars[idx[k]] = upper[k] and c:upper() or c
+        end
+
+        local result = table.concat(chars)
+        scramble_cache[word] = result
+        return result
+    end
+
+    local function dyslexify(s)
+        return (s:gsub("%a[%a']*", scramble_word))
+    end
+
+    local old_localize_box = SMODS.localize_box
+    ---@diagnostic disable-next-line duplicate-set-field
+    SMODS.localize_box = function(lines, args)
+        if dyslexia_active() then
+            local new_lines = {}
+            for i, part in ipairs(lines) do
+                local strings = {}
+                for j, s in ipairs(part.strings) do
+                    strings[j] = type(s) == 'string' and dyslexify(s) or s
+                end
+                new_lines[i] = { strings = strings, control = part.control }
+            end
+            lines = new_lines
+        end
+        return old_localize_box(lines, args)
+    end
+
+    local old_localize = localize
+    ---@diagnostic disable-next-line: lowercase-global
+    function localize(args, misc_cat)
+        local ret = old_localize(args, misc_cat)
+        if dyslexia_active() then
+            if type(ret) == 'string' then
+                return dyslexify(ret)
+            elseif type(ret) == 'table' and type(args) == 'table' and args.type == 'raw_descriptions' then
+                local out = {}
+                for i, line in ipairs(ret) do out[i] = dyslexify(line) end
+                return out
+            end
+        end
+        return ret
+    end
+
+-- Dementia Deck
+
+    local DEMENTIA_KEY     = 'b_gcbm_dementiadeck'
+    local REPEAT_CHANCE    = 0.35
+    local MAX_REPEAT_STREAK = 10000
+
+    local function dementia_active()
+        if not (G.GAME and G.STAGES and G.STAGE == G.STAGES.RUN) then return false end
+        local b = G.GAME.selected_back
+        local center = b and b.effect and b.effect.center
+        return center and center.key == DEMENTIA_KEY
+    end
+
+    -- Uses the game's seeded RNG, so repeats are consistent for a given run seed
+    local function forgets()
+        local streak = G.GAME.gcbm_dementia_streak or 0
+        if MAX_REPEAT_STREAK and streak >= MAX_REPEAT_STREAK then
+            G.GAME.gcbm_dementia_streak = 0
+            return false
+        end
+        if pseudorandom('gcbm_dementia') < REPEAT_CHANCE then
+            G.GAME.gcbm_dementia_streak = streak + 1
+            return true
+        end
+        G.GAME.gcbm_dementia_streak = 0
+        return false
+    end
+
+    local old_update_blind_select = Game.update_blind_select
+    ---@diagnostic disable-next-line duplicate-set-field
+    function Game:update_blind_select(dt)
+        if not G.STATE_COMPLETE and dementia_active() then
+            local states = G.GAME.round_resets.blind_states
+
+            if states.Small == 'Defeated' and states.Big == 'Select' then
+                if forgets() then
+                    states.Small = 'Select'
+                    states.Big = 'Upcoming'
+                    states.Boss = 'Upcoming'
+                    G.GAME.blind_on_deck = 'Small'
+                end
+
+            elseif states.Big == 'Defeated' and states.Boss == 'Select' then
+                if forgets() then
+                    states.Big = 'Select'
+                    states.Boss = 'Upcoming'
+                    G.GAME.blind_on_deck = 'Big'
+                end
+            end
+        end
+        return old_update_blind_select(self, dt)
+    end
+
 SMODS.Atlas{
     key = 'Decks',
     path = 'Decks.png',
@@ -262,7 +442,7 @@ SMODS.Atlas{
 
 SMODS.Sound({
 	key = "music_decks_dark",
-	path = "music_decks_dark.mp3",
+	path = "music_decks_dark.ogg",
 	sync = false,
 	pitch = 1,
 	volume = 6,
@@ -271,6 +451,20 @@ SMODS.Sound({
         local b = G.GAME.selected_back
         local center = b and b.effect and b.effect.center
         return center and center.key == 'b_gcbm_decksdark'
+    end,
+})
+
+SMODS.Sound({
+	key = "music_eateot",
+	path = "music_eateot.ogg",
+	sync = false,
+	pitch = 1,
+	volume = 6,
+    select_music_track = function()
+    if not (G.GAME and G.STAGE == G.STAGES.RUN) then return false end
+        local b = G.GAME.selected_back
+        local center = b and b.effect and b.effect.center
+        return center and center.key == 'b_gcbm_dementiadeck'
     end,
 })
 
@@ -286,23 +480,7 @@ SMODS.Back{
     pos = {x = 0, y = 2},
     unlocked = true,
     discovered = true,
-    config = {
-        hands = 0,
-        discards = 0,
-        hand_size = 0,
-        dollars = 0,
-    },
-    loc_vars = function(self, info_queue, back)
-    local c = self.config
-    ---@cast c -nil
-    return {
-        vars = {
-            c.hands,
-            math.abs(c.discards),
-            c.hand_size
-            }
-        }
-    end,
+    config = {},
 }
 
 SMODS.Back{
@@ -319,23 +497,7 @@ SMODS.Back{
     pos = {x = 0, y = 0},
     unlocked = true,
     discovered = true,
-    config = {
-        hands = 0,
-        discards = 0,
-        hand_size = 0,
-        dollars = 0,
-    },
-    loc_vars = function(self, info_queue, back)
-    local c = self.config
-    ---@cast c -nil
-    return {
-        vars = {
-            c.hands,
-            math.abs(c.discards),
-            c.hand_size
-            }
-        }
-    end,
+    config = {},
     calculate = function(self, back, context)
         if context.setting_blind then
             SMODS.add_card({ set = "Albums", area = G.consumeables })
@@ -356,23 +518,7 @@ SMODS.Back{
     pos = {x = 0, y = 0},
     unlocked = true,
     discovered = true,
-    config = {
-        hands = 0,
-        discards = 0,
-        hand_size = 0,
-        dollars = 0,
-    },
-    loc_vars = function(self, info_queue, back)
-    local c = self.config
-    ---@cast c -nil
-    return {
-        vars = {
-            c.hands,
-            math.abs(c.discards),
-            c.hand_size
-            }
-        }
-    end,
+    config = {},
     apply = function(self, back)
         G.E_MANAGER:add_event(Event({
             func = function()
@@ -401,23 +547,7 @@ SMODS.Back{
     pos = {x = 0, y = 2},
     unlocked = true,
     discovered = true,
-    config = {
-        hands = 0,
-        discards = 0,
-        hand_size = 0,
-        dollars = 0,
-    },
-    loc_vars = function(self, info_queue, back)
-    local c = self.config
-    ---@cast c -nil
-    return {
-        vars = {
-            c.hands,
-            math.abs(c.discards),
-            c.hand_size
-            }
-        }
-    end,
+    config = {},
     apply = function(self, back)
         G.E_MANAGER:add_event(Event({
             func = function()
@@ -442,23 +572,37 @@ SMODS.Back{
     pos = {x = 0, y = 2},
     unlocked = true,
     discovered = true,
-    config = {
-        hands = 0,
-        discards = 0,
-        hand_size = 0,
-        dollars = 0,
+    config = {},
+}
+
+SMODS.Back{
+    key = 'dementiadeck',
+    loc_txt = {
+        name = 'Dementia Deck',
+        text = {
+            'Dementia Deck',
+        },
     },
-    loc_vars = function(self, info_queue, back)
-    local c = self.config
-    ---@cast c -nil
-    return {
-        vars = {
-            c.hands,
-            math.abs(c.discards),
-            c.hand_size
-            }
-        }
-    end,
+    atlas = 'Decks',
+    pos = {x = 0, y = 2},
+    unlocked = true,
+    discovered = true,
+    config = {},
+}
+
+SMODS.Back{
+    key = 'dyslexiadeck',
+    loc_txt = {
+        name = 'Dyslexia Deck',
+        text = {
+            'xlsaDyie ekDc',
+        },
+    },
+    atlas = 'Decks',
+    pos = {x = 0, y = 2},
+    unlocked = true,
+    discovered = true,
+    config = {},
 }
 
 SMODS.Back{
@@ -477,23 +621,7 @@ SMODS.Back{
     pos = {x = 0, y = 3},
     unlocked = true,
     discovered = true,
-    config = {
-        hands = 0,
-        discards = 0,
-        hand_size = 0,
-        dollars = 0,
-    },
-    loc_vars = function(self, info_queue, back)
-    local c = self.config
-    ---@cast c -nil
-    return {
-        vars = {
-            c.hands,
-            math.abs(c.discards),
-            c.hand_size
-            }
-        }
-    end,
+    config = {},
     apply = function(self, back)
         G.E_MANAGER:add_event(Event({
             func = function()
@@ -537,23 +665,7 @@ SMODS.Back{
     pos = {x = 0, y = 2},
     unlocked = true,
     discovered = true,
-    config = {
-        hands = 0,
-        discards = 0,
-        hand_size = 0,
-        dollars = 0,
-    },
-    loc_vars = function(self, info_queue, back)
-    local c = self.config
-    ---@cast c -nil
-    return {
-        vars = {
-            c.hands,
-            math.abs(c.discards),
-            c.hand_size
-            }
-        }
-    end,
+    config = {},
 }
 
 SMODS.Back{
@@ -571,23 +683,7 @@ SMODS.Back{
     pos = {x = 1, y = 0},
     unlocked = true,
     discovered = true,
-    config = {
-        hands = 0,
-        discards = 0,
-        hand_size = 0,
-        dollars = 0,
-    },
-    loc_vars = function(self, info_queue, back)
-    local c = self.config
-    ---@cast c -nil
-    return {
-        vars = {
-            c.hands,
-            math.abs(c.discards),
-            c.hand_size
-            }
-        }
-    end,
+    config = {},
     apply = function(self, back)
     G.E_MANAGER:add_event(Event({
         func = function()

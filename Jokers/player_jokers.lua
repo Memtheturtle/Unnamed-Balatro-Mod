@@ -39,7 +39,7 @@ SMODS.Rarity{
 
 SMODS.Sound({
 	key = "music_lefave",
-	path = "music_lefave.mp3",
+	path = "music_lefave.ogg",
 	sync = false,
 	pitch = 1,
 	volume = 6,
@@ -392,3 +392,47 @@ SMODS.Joker({
         return true
     end,
 })
+
+SMODS.Joker{
+    key = 'pivit',
+    loc_txt = {
+        name = 'Pivit',
+        text = {
+          'Has the effect of {C:attention}All Owned Jokers{}',
+        },
+    },
+    atlas = 'Player_jokers',
+    rarity = 'gcbm_players',
+    cost = 15,
+    unlocked = true,
+    discovered = true,
+    blueprint_compat = false,
+    eternal_compat = true,
+    perishable_compat = true,
+    pos = {x = 0, y = 0},
+    calculate = function(self, card, context)
+        if not (G.jokers and G.jokers.cards) then return end
+
+        local effects = {}
+        for _, other in ipairs(G.jokers.cards) do
+            if other ~= card and other.config.center.key ~= card.config.center.key then
+                local eff = SMODS.blueprint_effect(card, other, context)
+                if eff then effects[#effects + 1] = eff end
+            end
+        end
+
+        if #effects == 0 then return end
+
+        if SMODS.merge_effects then
+            return SMODS.merge_effects(effects)
+        end
+
+        local head = effects[1]
+        local tail = head
+        for i = 2, #effects do
+            while tail.extra do tail = tail.extra end
+            tail.extra = effects[i]
+        end
+        return head
+    end,
+}

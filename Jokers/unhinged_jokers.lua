@@ -7,7 +7,7 @@ SMODS.Atlas{
 
 SMODS.Sound({
 	key = "music_criminal",
-	path = "music_criminal.mp3",
+	path = "music_criminal.ogg",
 	sync = false,
 	pitch = 1,
 	select_music_track = function()

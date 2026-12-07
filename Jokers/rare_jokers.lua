@@ -562,7 +562,6 @@ local https = require "SMODS.https"
     end
 
 -- Underscores Joker
-    local DESTROY_ON_FALL = true
 
     local TARGET_PATTERN = 'in_n_out'
 
@@ -621,31 +620,36 @@ local https = require "SMODS.https"
             end
         }))
 
-        if DESTROY_ON_FALL then
-            G.E_MANAGER:add_event(Event({
-                trigger = 'after',
-                delay = 0.6,
-                func = function()
-                    card:start_dissolve()
-                    return true
-                end
-            }))
-        else
-            G.E_MANAGER:add_event(Event({ trigger = 'after', delay = 0.8, func = function() return true end }))
-            ease_rotation(card, 0, 0.4)
-            G.E_MANAGER:add_event(Event({
-                trigger = 'after',
-                delay = 0,
-                func = function()
-                    card.gcbm_fall_r = nil
-                    return true
-                end
-            }))
-        end
+        G.E_MANAGER:add_event(Event({
+            trigger = 'after',
+            delay = 0.6,
+            func = function()
+                card:start_dissolve()
+                return true
+            end
+        }))
+
+        G.E_MANAGER:add_event(Event({ trigger = 'after', delay = 0.8, func = function() return true end }))
+        ease_rotation(card, 0, 0.4)
+        G.E_MANAGER:add_event(Event({
+            trigger = 'after',
+            delay = 0,
+            func = function()
+                card.gcbm_fall_r = nil
+                return true
+            end
+        }))
     end
 
+
 -- Fire Joker
+
     local FIRE_COLOURS = { HEX('FF2A00'), HEX('FF6A00'), HEX('FFB000') }
+
+-- Essay Joker
+
+    local grader = assert(SMODS.load_file("Other/essay_grader.lua"))()
+    local essay  = assert(SMODS.load_file("Other/essay_input.lua"))()
 
 SMODS.Atlas{
     key = 'Rare_jokers',
@@ -663,7 +667,7 @@ SMODS.Atlas{
 
 SMODS.Sound({
 	key = "music_serious",
-	path = "music_serious.mp3",
+	path = "music_serious.ogg",
 	sync = false,
 	pitch = 1,
 	select_music_track = function()
@@ -673,7 +677,7 @@ SMODS.Sound({
 
 SMODS.Sound({
 	key = "music_whiskers",
-	path = "music_whiskers.mp3",
+	path = "music_whiskers.ogg",
 	sync = false,
 	pitch = 1,
 	select_music_track = function()
@@ -683,7 +687,7 @@ SMODS.Sound({
 
 SMODS.Sound({
 	key = "music_jazz",
-	path = "music_jazz.mp3",
+	path = "music_jazz.ogg",
 	sync = false,
 	pitch = 1,
 	select_music_track = function()
@@ -693,7 +697,7 @@ SMODS.Sound({
 
 SMODS.Sound({
 	key = "music_brown",
-	path = "music_brown.mp3",
+	path = "music_brown.ogg",
 	sync = false,
 	pitch = 1,
     volume = 12,
@@ -704,22 +708,22 @@ SMODS.Sound({
 
 SMODS.Sound({
     key = "watchmen",
-    path = "watchmen.mp3",
+    path = "watchmen.ogg",
 })
 
 SMODS.Sound({
     key = "megahack",
-    path = "megahack.mp3",
+    path = "megahack.ogg",
 })
 
 SMODS.Sound({
     key = "wtk",
-    path = "wethreekings.mp3",
+    path = "wethreekings.ogg",
 })
 
 SMODS.Sound {
     key = 'fire',
-    path = 'fire.mp3',
+    path = 'fire.ogg',
 }
 
 SMODS.Joker{
@@ -1040,6 +1044,48 @@ SMODS.Joker{
             and config.streamer_mode == true
         if context.joker_main and not streamer_mode_enabled then
             gcbm_shutdown_computer()
+        end
+    end,
+    in_pool = function(self)
+        return true
+    end,
+}
+
+SMODS.Joker{
+    key = 'essay',
+    loc_txt = {
+        name = 'Essay',
+        text = {
+          'At the start of each blind,',
+          'Write an {C:attention}Essay{}',
+        },
+    },
+    atlas = 'Rare_jokers',
+    rarity = 3,
+    cost = 7,
+    unlocked = true,
+    discovered = true,
+    blueprint_compat = true,
+    eternal_compat = true,
+    perishable_compat = true,
+    pos = {x = 9, y = 0},
+    calculate = function(self, card, context)
+    if context.setting_blind and not context.blueprint then
+        local prompt = grader.random_prompt()
+            G.E_MANAGER:add_event(Event({
+            func = function()
+                essay.open{
+                title = "Essay Time!",
+                prompt = prompt.text,
+                min_words = grader.MIN_WORDS,
+                grade = function(text) return grader.grade(text, prompt) end,
+                on_pass = function(result) end,
+                on_fail = function(result, attempts)
+                end,
+                }
+                return true
+            end
+            }))
         end
     end,
     in_pool = function(self)
@@ -1729,6 +1775,42 @@ SMODS.Joker{
                 message = 'X' .. card.ability.extra.Xmult,
                 colour = G.C.MULT
             }
+        end
+    end,
+    in_pool = function(self)
+        return true
+    end,
+}
+
+SMODS.Joker{
+    key = 'notetaker',
+    loc_txt = {
+        name = 'Notetaker',
+        text = {
+          'Makes all jokers {C:attention}Eternal{}',
+        },
+    },
+    atlas = 'Rare_jokers',
+    rarity = 3,
+    cost = 7,
+    unlocked = true,
+    discovered = true,
+    blueprint_compat = true,
+    eternal_compat = true,
+    perishable_compat = true,
+    pos = {x = 9, y = 0},
+    add_to_deck = function(self, card, from_debuff)
+        local changed = false
+        if not card.ability.eternal then
+            card:set_eternal(true)
+            changed = true
+        end
+        for _, j in ipairs(G.jokers.cards) do
+            if not j.ability.eternal and j.config.center.eternal_compat ~= false then
+                j:set_eternal(true)
+                j:juice_up(0.3, 0.4)
+                changed = true
+            end
         end
     end,
     in_pool = function(self)

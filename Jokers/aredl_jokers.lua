@@ -298,16 +298,16 @@ local https = require "SMODS.https"
     ---@cast mod -nil
     cfg.sprite_dir = mod.path .. 'assets/sprites/'
 
-    cfg.music_path = mod.path .. 'assets/sounds/megalovania.mp3'
+    cfg.music_path = mod.path .. 'assets/sounds/megalovania.ogg'
     cfg.music_gain = 1
     cfg.beam_tick = 1 / 30
     cfg.blaster_rot = -math.pi / 2
     cfg.blaster_sound_key = mod.prefix .. '_blaster'
 
-    local snd = io.open(mod.path .. 'assets/sounds/gameover.mp3', 'rb')
+    local snd = io.open(mod.path .. 'assets/sounds/gameover.ogg', 'rb')
     if snd then
         snd:close()
-        SMODS.Sound { key = 'gameover', path = 'gameover.mp3' }
+        SMODS.Sound { key = 'gameover', path = 'gameover.ogg' }
         cfg.sound_key = mod.prefix .. '_gameover'
     end
 
@@ -359,22 +359,22 @@ SMODS.Rarity{
 
 SMODS.Sound({
     key = "flashbang",
-    path = "flashbang.mp3",
+    path = "flashbang.ogg",
 })
 
 SMODS.Sound({
     key = "blaster",
-    path = "blaster.mp3",
+    path = "blaster.ogg",
 })
 
 SMODS.Sound({
     key = "gameover",
-    path = "gameover.mp3",
+    path = "gameover.ogg",
 })
 
 SMODS.Sound({
     key = "apple",
-    path = "apple.mp3",
+    path = "apple.ogg",
 })
 
 SMODS.Joker{

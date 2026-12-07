@@ -382,9 +382,9 @@ local config = SMODS.current_mod.config
 
 -- Dementia Deck
 
-    local DEMENTIA_KEY     = 'b_gcbm_dementiadeck'
-    local REPEAT_CHANCE    = 0.35
-    local MAX_REPEAT_STREAK = 10000
+    local DEMENTIA_KEY      = 'b_gcbm_dementiadeck'
+    local REPEAT_CHANCE     = 0.35
+    local MAX_REPEAT_STREAK = 10000 -- set to e.g. 3 for a real cap
 
     local function dementia_active()
         if not (G.GAME and G.STAGES and G.STAGE == G.STAGES.RUN) then return false end
@@ -393,7 +393,8 @@ local config = SMODS.current_mod.config
         return center and center.key == DEMENTIA_KEY
     end
 
-    -- Uses the game's seeded RNG, so repeats are consistent for a given run seed
+    local function done(s) return s == 'Defeated' or s == 'Skipped' end
+
     local function forgets()
         local streak = G.GAME.gcbm_dementia_streak or 0
         if MAX_REPEAT_STREAK and streak >= MAX_REPEAT_STREAK then
@@ -411,22 +412,26 @@ local config = SMODS.current_mod.config
     local old_update_blind_select = Game.update_blind_select
     ---@diagnostic disable-next-line duplicate-set-field
     function Game:update_blind_select(dt)
-        if not G.STATE_COMPLETE and dementia_active() then
+        if not G.STATE_COMPLETE and dementia_active()
+        and G.GAME.gcbm_dementia_round ~= G.GAME.round then
+            G.GAME.gcbm_dementia_round = G.GAME.round  -- only roll once per round (no save/load rerolls)
+
             local states = G.GAME.round_resets.blind_states
 
-            if states.Small == 'Defeated' and states.Big == 'Select' then
+            if states.Big == 'Defeated' and not done(states.Boss) then
+                -- just beat Big -> maybe repeat Big
                 if forgets() then
-                    states.Small = 'Select'
-                    states.Big = 'Upcoming'
-                    states.Boss = 'Upcoming'
-                    G.GAME.blind_on_deck = 'Small'
-                end
-
-            elseif states.Big == 'Defeated' and states.Boss == 'Select' then
-                if forgets() then
-                    states.Big = 'Select'
+                    states.Big  = 'Select'
                     states.Boss = 'Upcoming'
                     G.GAME.blind_on_deck = 'Big'
+                end
+            elseif states.Small == 'Defeated' and not done(states.Big) then
+                -- just beat Small -> maybe repeat Small
+                if forgets() then
+                    states.Small = 'Select'
+                    states.Big   = 'Upcoming'
+                    states.Boss  = 'Upcoming'
+                    G.GAME.blind_on_deck = 'Small'
                 end
             end
         end

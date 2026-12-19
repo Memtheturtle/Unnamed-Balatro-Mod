@@ -342,9 +342,6 @@ local function on_keypressed(key)
   elseif key == "return" or key == "kpenter" then
     if ctrl then submit() else insert("\n") end
 
-  elseif key == "v" and ctrl then
-    local ok, clip = pcall(love.system.getClipboardText)
-    if ok and clip then insert(clip) end
   end
 end
 
